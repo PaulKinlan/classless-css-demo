@@ -1,8 +1,8 @@
 {
   "lock": false,
   "tasks": {
-    "start": "deno run --allow-net --allow-read main.ts",
-    "dev": "deno run --allow-net --allow-read --watch main.ts",
+    "start": "deno run --allow-net --allow-read --allow-env=PORT main.ts",
+    "dev": "deno run --allow-net --allow-read --allow-env=PORT --watch main.ts",
     "check": "deno check main.ts main_test.ts src/*.ts",
     "lint": "deno lint",
     "test": "deno test --allow-read"
