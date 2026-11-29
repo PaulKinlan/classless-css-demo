@@ -1,12 +1,8 @@
-import { extname, fromFileUrl, resolve, SEPARATOR } from "@std/path";
-import { contentType } from "@std/media-types";
-import template from "./src/flora.ts";
-import type { Route } from "./src/types.ts";
-import frameworks from "./src/frameworks.ts";
+import template from "./flora";
+import frameworks from "./frameworks";
 
-const PROJECT_ROOT = fromFileUrl(new URL("./", import.meta.url));
-
-const HTML_SECURITY_HEADERS = {
+/** Security headers applied to every rendered HTML specimen page. */
+export const HTML_SECURITY_HEADERS = {
   "content-type": "text/html; charset=utf-8",
   "x-content-type-options": "nosniff",
   "x-frame-options": "SAMEORIGIN",
@@ -14,66 +10,6 @@ const HTML_SECURITY_HEADERS = {
   "content-security-policy":
     "default-src 'self'; style-src 'self' https: 'unsafe-inline'; font-src 'self' https: data:; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'self'",
 } as const;
-
-/** Serves static assets strictly confined to a base directory. */
-export class StaticFileHandler {
-  readonly #baseDir: string;
-
-  constructor(base: string) {
-    this.#baseDir = resolve(PROJECT_ROOT, base);
-  }
-
-  async handler(request: Request): Promise<Response> {
-    let decodedPathname: string;
-    try {
-      decodedPathname = decodeURIComponent(new URL(request.url).pathname);
-    } catch {
-      return new Response("Bad Request", { status: 400 });
-    }
-
-    if (decodedPathname.includes("\0")) {
-      return new Response("Bad Request", { status: 400 });
-    }
-
-    // Serve favicon.svg when browsers probe /favicon.ico without triggering a 404.
-    const relativePath = (decodedPathname === "" || decodedPathname === "/")
-      ? "index.html"
-      : decodedPathname === "/favicon.ico"
-      ? "favicon.svg"
-      : decodedPathname.replace(/^\/+/, "");
-
-    const resolvedPath = resolve(this.#baseDir, relativePath);
-    if (
-      resolvedPath !== this.#baseDir &&
-      !resolvedPath.startsWith(this.#baseDir + SEPARATOR)
-    ) {
-      return new Response("Forbidden", { status: 403 });
-    }
-
-    try {
-      const stat = await Deno.stat(resolvedPath);
-      if (!stat.isFile) {
-        return new Response("Not found", { status: 404 });
-      }
-      const data = await Deno.readFile(resolvedPath);
-      const ext = extname(resolvedPath);
-      const mime = contentType(ext) ?? "application/octet-stream";
-      return new Response(data, {
-        status: 200,
-        headers: {
-          "content-type": mime,
-          "x-content-type-options": "nosniff",
-        },
-      });
-    } catch {
-      return new Response("Not found", { status: 404 });
-    }
-  }
-
-  get pattern(): URLPattern {
-    return new URLPattern({ pathname: "*" });
-  }
-}
 
 /** Renders the classless CSS specimen page for a valid framework key. */
 export function render(currentFramework: string): Response {
@@ -339,56 +275,4 @@ export function render(currentFramework: string): Response {
     status: 200,
     headers: HTML_SECURITY_HEADERS,
   });
-}
-
-const staticFiles = new StaticFileHandler("static");
-
-const routes: Array<Route> = [
-  [
-    new URLPattern({ pathname: "/" }),
-    () => render(""),
-  ],
-  [
-    new URLPattern({ pathname: "/:framework.html" }),
-    (_request, patternResult) => {
-      const framework = patternResult.pathname.groups.framework;
-      if (!framework || !Object.hasOwn(frameworks, framework)) {
-        return new Response("Not found", { status: 404 });
-      }
-      return render(framework);
-    },
-  ],
-  [
-    staticFiles.pattern,
-    staticFiles.handler.bind(staticFiles),
-  ],
-];
-
-/** Top-level HTTP request router for classless-css-demo. */
-export async function handleRequest(req: Request): Promise<Response> {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    return new Response("Method Not Allowed", {
-      status: 405,
-      headers: { allow: "GET, HEAD" },
-    });
-  }
-
-  for (const [pattern, handler] of routes) {
-    const patternResult = pattern.exec(req.url);
-    if (patternResult != null) {
-      const res = await handler(req, patternResult);
-      if (req.method === "HEAD") {
-        await res.body?.cancel();
-        return new Response(null, { status: res.status, headers: res.headers });
-      }
-      return res;
-    }
-  }
-
-  return new Response("Not found", { status: 404 });
-}
-
-if (import.meta.main) {
-  const port = Number(Deno.env.get("PORT") ?? 8000);
-  Deno.serve({ port }, handleRequest);
 }

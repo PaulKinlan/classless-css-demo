@@ -1,4 +1,4 @@
-import type { Framework } from "./types.ts";
+import type { Framework } from "./types";
 
 /*
   To add a framework, add in the details below:
