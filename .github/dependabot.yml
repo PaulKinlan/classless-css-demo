@@ -1,0 +1,22 @@
+# Weekly version updates. Security updates are enabled in the repository's
+# "Code security" settings (Dependabot security updates) and use this config.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      cloudflare:
+        patterns:
+          - "wrangler"
+          - "@cloudflare/*"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
