@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-labelledby="placeholder-title">
+  <title id="placeholder-title">Placeholder landscape graphic (900x500)</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="100%" stop-color="#60a5fa" />
+    </linearGradient>
+  </defs>
+  <rect width="900" height="500" fill="url(#sky)" />
+  <circle cx="720" cy="120" r="52" fill="#fde047" />
+  <path d="M0 390 L220 220 L430 370 L640 190 L900 380 L900 500 L0 500 Z" fill="#1e293b" />
+  <path d="M0 430 L310 290 L570 420 L780 300 L900 410 L900 500 L0 500 Z" fill="#0f172a" />
+  <text x="450" y="465" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="24">900 × 500 Classless CSS Demo Image</text>
+</svg>
