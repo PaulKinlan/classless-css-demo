@@ -40,7 +40,7 @@ framework list (for example `/tufte.html`, `/sakura.html`, or `/marx.html`).
 
 ```sh
 npm run typecheck         # tsc --noEmit
-npm test                  # Vitest inside the Workers runtime (@cloudflare/vitest-pool-workers)
+npm test                  # Vitest inside the Workers runtime (@cloudflare/vitest-plugin)
 npm run deploy:dry-run    # bundle + validate without uploading
 npm run cf-typegen        # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 ```

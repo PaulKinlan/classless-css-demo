@@ -121,7 +121,7 @@ describe("static assets", () => {
   });
 
   it("maps /favicon.ico to favicon.svg", async () => {
-    const res = await get("/favicon.ico");
+    const res = await exports.default.fetch("http://example.com/favicon.ico");
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type") ?? "").toMatch(/^image\/svg\+xml/);
     expect(await res.text()).toContain("<svg");
